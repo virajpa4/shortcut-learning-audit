@@ -1,0 +1,4 @@
+model,train_acc_pct,val_acc_pct,test_acc_pct,gen_gap_pp,train_time_sec
+Logistic Regression,90.92,89.47,89.26,1.67,1.38
+Decision Tree,88.56,88.23,88.4,0.16,1.46
+Random Forest,99.95,95.97,96.26,3.69,2.51
