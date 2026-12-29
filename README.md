@@ -36,14 +36,16 @@ When digits are spuriously correlated with color during training (e.g., Even -> 
 - **Label Task:** Binary parity (`y = digit % 2`: `0 = Even`, `1 = Odd`).
 - **Models (`src/baseline.py`):**
   - `LogisticRegression(max_iter=1000)`
-  - `DecisionTreeClassifier(max_depth=16)`
+  - `DecisionTreeClassifier(max_depth=5)`
   - `RandomForestClassifier(n_estimators=100, max_depth=16, n_jobs=-1)`
 - **Sweep & Seeds (`src/run_sweep.py`):** 6 correlations (`50, 70, 80, 90, 95, 99%`) × 3 seeds (`0, 1, 2`) × 3 models = **54 fits**. Train color seeds `100 + seed`; evaluation color seeds `500 + seed * 10`.
 - **Mitigation (`src/run_mitigation.py`):** `95%` and `99%` × 3 seeds × 3 methods (`No Fix (Baseline)`, `Sample Weighting`, `Both-color Augmentation`) × 3 models = **54 fits**. `Sample Weighting` balances active `(label, color)` groups using `w_g = N / (K * n_g)`; `Both-color Augmentation` pairs every training image as both Red and Blue (`24,000` shuffled samples). Training accuracy is evaluated on the original biased training split for apples-to-apples comparison.
 
+- **Total saved experiment fits:** 54 sweep fits + 54 mitigation fits + 3 grayscale baseline fits = **111 fits**. The 108 sweep/mitigation fits are distinct from the 3 grayscale baseline fits.
+
 ---
 
-## 3. Verified Sanity Checks & Shape-Only Baseline
+## 3. Dataset Sanity Checks & Shape-Only Baseline
 
 ### Dataset Integrity (`src/dataset.py`)
 - **50% Correlation Check (`n=12,000`):** `Even+Red: 2,941`, `Even+Blue: 2,958`, `Odd+Red: 3,032`, `Odd+Blue: 3,069` (actual: `50.08%`).
@@ -55,10 +57,10 @@ When digits are spuriously correlated with color during training (e.g., Even -> 
 | Model | Train Acc | Val Acc | Test Acc | Gen Gap (`pp`) | Train Time |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | **Logistic Regression** | 90.92% | 89.47% | 89.26% | 1.67 | 1.65s |
-| **Decision Tree (`max_depth=16`)** | 98.95% | 91.90% | 92.40% | 6.55 | 3.88s |
+| **Decision Tree (`max_depth=5`)** | 88.56% | 88.23% | 88.40% | 0.16 | 2.14s |
 | **Random Forest (`100` trees, `max_depth=16`)** | 99.95% | 95.97% | 96.26% | 3.69 | 2.43s |
 
-*Additional diagnostic check:* A shallower Decision Tree run yielded `88.56%` train / `88.23%` val / `88.40%` test (`0.16 pp` gap), illustrating the bias–variance shift from overfitting (`max_depth=16`) to underfitting.
+*Configuration note:* The committed `results/baseline.csv` records the Decision Tree with `max_depth=5`. The README and code now describe that same configuration. Do not compare it with earlier `max_depth=16` figures unless the corresponding run, configuration, and output file are preserved and clearly labeled.
 
 ---
 
